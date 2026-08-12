@@ -14,8 +14,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(
-    origins = "http://localhost:5173",
-    allowCredentials = "true"
+        origins = "http://localhost:5173",
+        allowCredentials = "true"
 )
 public class AuthController {
 
@@ -42,8 +42,11 @@ public class AuthController {
         String email = request.get("email");
         String password = request.get("password");
 
-        if (email == null || password == null ||
-            email.isBlank() || password.isBlank()) {
+        // Validate input
+        if (email == null ||
+            password == null ||
+            email.isBlank() ||
+            password.isBlank()) {
 
             return ResponseEntity.badRequest()
                     .body(Map.of(
@@ -54,10 +57,12 @@ public class AuthController {
 
         email = email.trim().toLowerCase();
 
+        // Find user
         User user = userRepository
                 .findByEmail(email)
                 .orElse(null);
 
+        // Validate credentials
         if (user == null ||
             !passwordEncoder.matches(
                     password,
@@ -109,7 +114,6 @@ public class AuthController {
         );
     }
 
-
     // =====================================================
     // REGISTER
     // =====================================================
@@ -122,7 +126,7 @@ public class AuthController {
         String email = request.get("email");
         String password = request.get("password");
 
-        // Check required fields
+        // Validate required fields
         if (name == null ||
             email == null ||
             password == null ||
@@ -140,7 +144,7 @@ public class AuthController {
         name = name.trim();
         email = email.trim().toLowerCase();
 
-        // Password validation
+        // Validate password
         if (password.length() < 6) {
 
             return ResponseEntity.badRequest()
@@ -150,7 +154,7 @@ public class AuthController {
                     ));
         }
 
-        // Check duplicate email
+        // Check whether email already exists
         if (userRepository.findByEmail(email).isPresent()) {
 
             return ResponseEntity
@@ -165,11 +169,9 @@ public class AuthController {
         User user = new User();
 
         user.setName(name);
-
         user.setEmail(email);
 
-        // IMPORTANT:
-        // Store encrypted password, NOT plain text
+        // Encrypt password before saving
         user.setPassword(
                 passwordEncoder.encode(password)
         );
@@ -177,6 +179,7 @@ public class AuthController {
         // Default role
         user.setRole("USER");
 
+        // Save user
         userRepository.save(user);
 
         return ResponseEntity.ok(
@@ -186,7 +189,6 @@ public class AuthController {
                 )
         );
     }
-
 
     // =====================================================
     // CURRENT USER
@@ -228,7 +230,6 @@ public class AuthController {
                 )
         );
     }
-
 
     // =====================================================
     // LOGOUT
